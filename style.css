@@ -4,17 +4,13 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 28px
 }
 
 body {
     margin: 0;
-    background: #080D1A;
-    color: #F4F6FC;
+    background: rgb(13 23 39);
+    color:white;
     font-family: "DM Sans", Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased
 }
 
 a {
@@ -27,64 +23,25 @@ a {
     margin-inline: auto
 }
 
-.hero {
-    min-height: 690px;
-    position: relative;
-    overflow: hidden;
-    background: #080D1A
-}
-
 .hero-inner {
-    min-height: 690px;
     display: flex;
     flex-direction: column;
-    position: relative;
-    z-index: 1
-}
-
-.ambient {
-    position: absolute;
-    filter: blur(95px);
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: .2
-}
-
-.ambient-one {
-    width: 460px;
-    height: 360px;
-    right: 5%;
-    top: 35px;
-    background: #315BFF
-}
-
-.ambient-two {
-    width: 340px;
-    height: 300px;
-    left: 42%;
-    top: 160px;
-    background: #9A35D8;
-    opacity: .13
 }
 
 .brand {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    padding-top: 28px;
     font-size: 14px;
     letter-spacing: .19em;
     font-weight: 700
 }
 
 .brand-mark {
-    width: 34px;
-    height: 34px;
-    object-fit: contain
+    margin-block: 20px;
 }
 
 .hero-content {
-    margin: auto 0;
     padding: 90px 0 80px;
     max-width: 900px
 }
