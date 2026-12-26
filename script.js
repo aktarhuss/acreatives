@@ -49,7 +49,7 @@
       // Google Forms blocks reading the response, so only network errors are detectable
       await fetch(config.googleFormAction, { method: "POST", mode: "no-cors", body: payload });
       form.reset();
-      feedback.textContent = "Thank you. Your enquiry has been recieved and we will get back within 1 hour";
+      feedback.textContent = "Thank you. Your enquiry has been received and we will get back to you within one working day.";
     } catch {
       feedback.textContent = `We couldn't send your enquiry. ${fallbackText}`;
     } finally {
