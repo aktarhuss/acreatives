@@ -1,45 +1,59 @@
-document.getElementById("year").textContent = new Date().getFullYear();
+(() => {
+  "use strict";
 
-const settings = window.A_CREATIVES_CONFIG || {};
-const emailButton = document.getElementById("emailButton");
-if (settings.businessEmail) {
-  emailButton.href = `mailto:${settings.businessEmail}`;
-} else {
-  emailButton.addEventListener("click", (event) => {
+  const config = window.A_CREATIVES_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+
+  $("year").textContent = new Date().getFullYear();
+
+  // Draw each problem-to-solution arrow when it scrolls into view
+  if ("IntersectionObserver" in window) {
+    document.documentElement.classList.add("js");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("seen");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll(".switch").forEach((row) => observer.observe(row));
+  }
+
+  // Enquiry form
+  const form = $("enquiryForm");
+  const button = form.querySelector("button");
+  const feedback = $("formFeedback");
+  const entryIds = Object.entries(config.googleFormEntryIds || {});
+  const formReady = Boolean(config.googleFormAction) && entryIds.length > 0 && entryIds.every(([, id]) => id);
+
+  const fallbackText = config.businessEmail
+    ? `Please email us at ${config.businessEmail}.`
+    : "Please try again later.";
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    alert("The A Creatives business email will be connected before launch.");
-  });
-}
 
-const enquiryForm = document.getElementById("enquiryForm");
-const feedback = document.getElementById("enquiryFeedback");
-enquiryForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const data = Object.fromEntries(new FormData(enquiryForm).entries());
-  if (settings.googleFormAction && settings.googleFormEntryIds) {
-    const payload = new URLSearchParams();
-    Object.entries(settings.googleFormEntryIds).forEach(([field, entryId]) => {
-      if (data[field] && entryId) payload.append(entryId, data[field]);
-    });
-    try {
-      await fetch(settings.googleFormAction, { method: "POST", mode: "no-cors", body: payload });
-      feedback.textContent = "Thank you. Your enquiry has been submitted.";
-      enquiryForm.reset();
-    } catch {
-      feedback.textContent = "We couldn't submit your enquiry. Please use the Email Us option.";
+    if (!formReady) {
+      feedback.textContent = `Online enquiries aren't available yet. ${fallbackText}`;
+      return;
     }
-  } else {
-    feedback.textContent = "The enquiry form is designed and ready. It will accept submissions after the Google Form connection is added.";
-  }
-});
 
-document.getElementById("consultForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const notice = document.getElementById("calendarNotice");
-  const schedule = settings.calendarAppointmentUrl;
-  if (schedule) {
-    window.open(schedule, "_blank", "noopener,noreferrer");
-  } else {
-    notice.hidden = false;
-  }
-});
+    const data = new FormData(form);
+    const payload = new URLSearchParams();
+    entryIds.forEach(([field, id]) => payload.append(id, data.get(field).trim()));
+
+    button.disabled = true;
+    feedback.textContent = "Sending…";
+
+    try {
+      // Google Forms blocks reading the response, so only network errors are detectable
+      await fetch(config.googleFormAction, { method: "POST", mode: "no-cors", body: payload });
+      form.reset();
+      feedback.textContent = "Thank you. Your enquiry has been recieved and we will get back within 1 hour";
+    } catch {
+      feedback.textContent = `We couldn't send your enquiry. ${fallbackText}`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
